@@ -1,9 +1,10 @@
 import { matches } from './films.js';
 
 const $ = id => document.getElementById(id);
-const PAGE = 60;
+// The page never scrolls: the grid shows as many films as fit, and Previous/Next move through pages.
+const SHORT = 520; // below this height (phones in landscape, 200% zoom) the page scrolls normally so nothing is cut off
 
-let tab = 'all', all = [], shown = [], limit = PAGE, current = null;
+let tab = 'all', all = [], shown = [], current = null, first = 0, size = 12;
 
 function readFavs() {
   try { return JSON.parse(localStorage.getItem('film-favs')) || []; } catch { return []; }
@@ -14,15 +15,40 @@ function writeFavs(f) {
 const isFav = f => readFavs().some(x => x.id === f.id);
 
 function render(reset = true) {
-  if (reset) limit = PAGE;
+  if (reset) first = 0;
   const q = $('filter').value.trim(), src = $('source').value;
   const pool = tab === 'favs' ? readFavs() : tab === 'classic' ? all.filter(f => f.id.startsWith('ia:')) : all;
   shown = pool.filter(f => (!src || f.channel === src) && matches(f, q));
-  $('status').textContent = tab === 'favs' && !pool.length
-    ? 'No favourites yet. Tap ♥ on any film to save it here.'
-    : `${shown.length} ಚಿತ್ರಗಳು · ${shown.length} films`;
-  $('list').replaceChildren(...shown.slice(0, limit).map(card));
-  $('more').hidden = shown.length <= limit;
+  if (tab === 'favs' && !pool.length) $('status').textContent = 'No favourites yet. Tap ♥ on any film to save it here.';
+  draw();
+}
+
+// How many cards fit in the list's box: columns from its width, rows from one measured card.
+function fit() {
+  const list = $('list'), gap = 12;
+  const cols = Math.max(1, Math.floor((list.clientWidth + gap) / (parseFloat(getComputedStyle(list).getPropertyValue('--card')) + gap)));
+  if (innerHeight < SHORT) return cols * 2;
+  const h = list.querySelector('.film')?.offsetHeight || 200;
+  return cols * Math.max(1, Math.floor((list.clientHeight + gap) / (h + gap)));
+}
+
+function draw() {
+  first = Math.max(0, Math.min(first, shown.length - 1));
+  $('list').replaceChildren(...shown.slice(first, first + size).map(card));
+  const n = fit();
+  if (n !== size) { size = n; first -= first % size; $('list').replaceChildren(...shown.slice(first, first + size).map(card)); }
+  const pages = Math.max(1, Math.ceil(shown.length / size)), page = Math.floor(first / size) + 1;
+  $('prev').disabled = page === 1;
+  $('next').disabled = page === pages;
+  $('pageInfo').textContent = `${page} / ${pages}`;
+  if (!(tab === 'favs' && !shown.length && !$('filter').value)) $('status').textContent = `${shown.length} ಚಿತ್ರಗಳು · ${shown.length} films · page ${page} of ${pages}`;
+}
+
+function turn(d) {
+  const next = first + d * size;
+  if (next < 0 || next >= shown.length) return;
+  first = next;
+  draw();
 }
 
 function card(f) {
@@ -85,7 +111,17 @@ document.querySelectorAll('nav.tabs button').forEach(btn => btn.onclick = () => 
 });
 $('filter').oninput = () => render();
 $('source').onchange = () => render();
-$('more').onclick = () => { limit += PAGE; render(false); };
+$('prev').onclick = () => turn(-1);
+$('next').onclick = () => turn(1);
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+  const d = { PageDown: 1, PageUp: -1, ...(!typing && { ArrowRight: 1, ArrowLeft: -1 }) }[e.key];
+  if (!d || e.altKey || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  turn(d);
+});
+// Re-fit when the window resizes or the player opens or closes.
+new ResizeObserver(() => all.length && draw()).observe($('list'));
 
 fetch('films.json').then(r => (r.ok ? r.json() : Promise.reject())).then(fs => {
   all = fs;

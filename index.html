@@ -29,7 +29,6 @@
   </a>
   <div class="eyebrow">ಚಿತ್ರ ಸಂಚಯ · free Kannada films by Sanchaya</div>
   <h1 class="title">ಚಿತ್ರ <span class="accent">ನೋಡಿ</span></h1>
-  <p class="tagline">Full Kannada films, free and legal: official uploads and public-domain classics.</p>
 </header>
 
 <nav class="tabs" role="tablist">
@@ -51,9 +50,13 @@
     <input id="filter" type="search" placeholder="ಹುಡುಕಿ · search films, actors, year…" aria-label="Search films" autocomplete="off">
     <select id="source" aria-label="Source"></select>
   </div>
-  <p id="status" class="status" role="status">ಲೋಡ್ ಆಗುತ್ತಿದೆ… loading films</p>
+  <p id="status" class="status" role="status" aria-live="polite">ಲೋಡ್ ಆಗುತ್ತಿದೆ… loading films</p>
   <ul id="list" class="films"></ul>
-  <button id="more" class="btn more" hidden>ಇನ್ನಷ್ಟು · Show more</button>
+  <nav class="pager" aria-label="Pages">
+    <button id="prev" class="btn" aria-keyshortcuts="PageUp ArrowLeft" aria-label="ಹಿಂದೆ · Previous page">‹ ಹಿಂದೆ<span class="pen"> · Previous</span></button>
+    <span id="pageInfo" aria-hidden="true"></span>
+    <button id="next" class="btn" aria-keyshortcuts="PageDown ArrowRight" aria-label="ಮುಂದೆ · Next page">ಮುಂದೆ<span class="pen"> · Next</span> ›</button>
+  </nav>
   <p class="add"><a href="https://github.com/sanchaya/chitrasanchaya/issues/new?template=add-film.yml" target="_blank" rel="noopener">＋ ಚಿತ್ರ ಸೇರಿಸಿ · Add a film</a> <span>(needs a free GitHub account; official uploads and public-domain films only)</span></p>
 </div>
 

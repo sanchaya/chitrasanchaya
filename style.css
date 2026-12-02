@@ -100,13 +100,58 @@ body{padding-bottom:0;}
 .add span{font-size:12px;color:var(--ink-soft);}
 
 /* Films: poster-style cards */
-.films{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+.films{--card:200px;list-style:none;margin:0;padding:2px;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card),1fr));gap:12px;align-content:start;grid-auto-rows:max-content;}
 .film{border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--card);display:flex;flex-direction:column;}
 .film:hover,.film:focus-visible{border-color:var(--primary);outline:none;box-shadow:0 0 0 2px rgba(106,58,160,.2);}
 .film.playing{border-color:var(--primary);box-shadow:0 0 0 2px rgba(106,58,160,.35);}
 .film img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--primary-grad);}
-.film .row{display:flex;align-items:flex-start;gap:6px;padding:8px 10px 10px;}
+.film .row{display:flex;align-items:flex-start;gap:4px;padding:6px 8px 6px;}
 .film .meta{flex:1;min-width:0;}
 .film b{display:block;font-size:14.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 .film span{display:block;font-size:12px;color:var(--ink-soft);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.more{display:block;margin:16px auto 0;background:var(--hover);color:var(--primary);}
+
+/* Pages instead of scrolling */
+.pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;}
+.pager .btn{background:var(--hover);color:var(--primary);}
+.pager .btn:disabled{opacity:.4;cursor:default;}
+.pager .btn:focus-visible,.film:focus-visible,.fav:focus-visible,nav.tabs button:focus-visible{outline:3px solid var(--primary);outline-offset:2px;}
+#pageInfo{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink-soft);min-width:70px;text-align:center;}
+header.hero{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:12px 0 10px;}
+header.hero .brand{grid-row:span 2;margin:0;}
+header.hero .eyebrow{margin:0;}
+h1.title{font-size:30px;}
+nav.tabs{margin-bottom:12px;}
+nav.tabs button{padding:8px 16px;}
+.add{margin-top:10px;}
+footer{padding:4px 16px 8px;}
+@media (max-width:640px){
+  .films{--card:120px;gap:10px;}
+  .brand-logo{height:36px;}
+  h1.title{font-size:24px;}
+  .eyebrow{font-size:10px;}
+  .card{padding:12px;}
+  .add span{display:none;}
+  .eyebrow{display:none;}
+  .toolbar{flex-wrap:nowrap;}
+  .toolbar input{flex:1 1 0;min-width:0;}
+  .toolbar select{flex:0 1 40%;min-width:0;}
+  .film b{font-size:13px;-webkit-line-clamp:1;}
+  .film span{font-size:11px;}
+  .fav{font-size:17px;padding:2px;}
+  footer{font-size:10px;}
+  .pager{margin-top:8px;}
+  .pen{display:none;}
+  .pager .btn{padding:8px 12px;font-size:14px;}
+  nav.tabs{gap:0;flex-wrap:nowrap;}
+  nav.tabs button{padding:8px 10px;font-size:14px;}
+}
+/* Tall enough: the whole app fits the window and only the film grid's contents change. */
+@media (min-height:520px){
+  html,body{height:100%;}
+  body{height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0;}
+  .wrap{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:10px;}
+  .card{flex:1;min-height:0;display:flex;flex-direction:column;}
+  .films{flex:1;min-height:0;overflow:auto;} /* auto, not hidden: if one row can't fit, scroll rather than clip */
+  .screen{position:static;flex:0 0 auto;}
+  .screen iframe{max-height:40dvh;}
+}
