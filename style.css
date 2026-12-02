@@ -82,8 +82,6 @@ footer a{color:var(--primary);}
   h1.title{font-size:32px;}
   nav.tabs button{padding:10px 12px;}
   }
-.st.dead{opacity:.55;}
-.st.dead b::after{content:" · ಲಭ್ಯವಿಲ್ಲ";font-weight:400;color:var(--ink-soft);}
 
 /* TV: the player sits above the list and sticks to the top while you browse */
 body{padding-bottom:0;}
