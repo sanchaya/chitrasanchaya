@@ -1,4 +1,4 @@
-import { matches } from './films.js';
+import { matches } from './films.js?v=3';
 
 const $ = id => document.getElementById(id);
 // The page never scrolls: the grid shows as many films as fit, and Previous/Next move through pages.
@@ -123,7 +123,7 @@ document.addEventListener('keydown', e => {
 // Re-fit when the window resizes or the player opens or closes.
 new ResizeObserver(() => all.length && draw()).observe($('list'));
 
-fetch('films.json').then(r => (r.ok ? r.json() : Promise.reject())).then(fs => {
+fetch('films.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : Promise.reject())).then(fs => {
   all = fs;
   const sources = [...new Set(fs.map(f => f.channel))].sort();
   $('source').replaceChildren(new Option('ಎಲ್ಲಾ ಮೂಲಗಳು · All sources', ''), ...sources.map(s => new Option(s, s)));
