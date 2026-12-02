@@ -12,12 +12,15 @@ export function minutes(iso) {
 
 export const isFullMovie = (title, mins) => mins >= MIN_MINUTES && !NOT_A_FILM.test(title);
 
-// "Raja Huli Kannada Full Movie | Yash | Meghana Raj" -> "Raja Huli"
+// "Raja Huli Kannada Full Movie | Yash | Meghana Raj" -> "Raja Huli". Some channels lead with a category
+// ("Dr Rajkumar Movies | Rajashekara Kannada Full Movie | ..."), so prefer the part that names the film.
+const strip = s => s.replace(/\(?\b(19|20)\d\d\)?|\[.*?\]/g, '')
+  .replace(/(\b(new|latest|super ?hit|old|full|kannada|hd|action|comedy|romantic|family|devotional|blockbuster|suspense|thriller|horror|dubbed|hit|movies?|films?|cinema)\b[\s-]*){2,}/gi, ' ') // "Kannada Full HD Movie"
+  .replace(/[\s–—:,-]+$|^[\s–—:,-]+/g, '').replace(/\s{2,}/g, ' ').trim();
 export function cleanTitle(t) {
-  const first = t.split(/\s[|｜•]\s|\s-\s/)[0];
-  return (first.replace(/\(?\b(19|20)\d\d\)?|\[.*?\]/g, '')
-    .replace(/(\b(new|latest|super ?hit|old|full|kannada|hd|movies?|films?|cinema)\b[\s-]*){2,}/gi, ' ') // "Kannada Full HD Movie"
-    .replace(/[\s–—:,-]+$|^[\s–—:,-]+/g, '').replace(/\s{2,}/g, ' ').trim()) || t.trim();
+  const parts = t.split(/\s*[|｜•]+\s*|\s-\s/).map(p => [p, strip(p)]);
+  const generic = c => !c || /\b(movies?|films?|hit)$|^kannada\b/i.test(c);
+  return (generic(parts[0][1]) && parts.find(([, c]) => !generic(c)) || parts[0])[1] || t.trim();
 }
 
 // India: copyright in a film runs 60 years from the year after release (Copyright Act s.26),

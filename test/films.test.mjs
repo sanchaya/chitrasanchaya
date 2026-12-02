@@ -13,6 +13,9 @@ assert.ok(!isFullMovie('Darshan Super Scenes Back To Back', 90), 'scenes');
 assert.equal(cleanTitle('Raja Huli Kannada Full Movie | Yash | Meghana Raj'), 'Raja Huli');
 assert.equal(cleanTitle('Bangarada Manushya (1972) Full Kannada Movie HD'), 'Bangarada Manushya');
 assert.equal(cleanTitle('Kannada Full Movie'), 'Kannada Full Movie', 'never empty');
+assert.equal(cleanTitle('ರವಿವರ್ಮ Kannada Full Action Movie || Vishnuvardhan'), 'ರವಿವರ್ಮ');
+assert.equal(cleanTitle('Dr Rajkumar Movies | Rajashekara Kannada Full Movie | Bharathi'), 'Rajashekara');
+assert.equal(cleanTitle('Ee Bandha Anubandha | Kannada Full Movie (1986) *ing Shankarnag'), 'Ee Bandha Anubandha');
 console.log('ok titles');
 
 const now = new Date('2026-06-01');
