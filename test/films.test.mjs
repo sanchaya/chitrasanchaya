@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { minutes, isFullMovie, cleanTitle, isFreeArchiveItem, pdCutoff, matches } from '../films.js';
+import { toFilm, archiveFilm, merge } from '../scripts/refresh.mjs';
+import { parseIssue, validate } from '../scripts/add-film.mjs';
+
+assert.equal(minutes('PT2H14M3S'), 134);
+assert.equal(minutes('PT45M'), 45);
+assert.equal(minutes('P1D'), 0);
+assert.ok(isFullMovie('Raja Huli Kannada Full Movie', 140));
+assert.ok(!isFullMovie('Raja Huli Kannada Full Movie', 30), 'too short');
+assert.ok(!isFullMovie('Yash Hit Songs Jukebox', 120), 'jukebox');
+assert.ok(!isFullMovie('Darshan Super Scenes Back To Back', 90), 'scenes');
+assert.equal(cleanTitle('Raja Huli Kannada Full Movie | Yash | Meghana Raj'), 'Raja Huli');
+assert.equal(cleanTitle('Bangarada Manushya (1972) Full Kannada Movie HD'), 'Bangarada Manushya');
+assert.equal(cleanTitle('Kannada Full Movie'), 'Kannada Full Movie', 'never empty');
+console.log('ok titles');
+
+const now = new Date('2026-06-01');
+assert.equal(pdCutoff(now), 1965);
+assert.ok(isFreeArchiveItem({ year: '1965' }, now));
+assert.ok(!isFreeArchiveItem({ year: '1966' }, now));
+assert.ok(!isFreeArchiveItem({}, now), 'no year, no licence');
+assert.ok(isFreeArchiveItem({ year: '2010', licenseurl: 'https://creativecommons.org/licenses/by/4.0/' }, now));
+assert.equal(archiveFilm({ identifier: 'x', title: 'X', year: '2010' }), null);
+assert.equal(archiveFilm({ identifier: 'bedara', title: 'Bedara Kannappa', year: '1954' }).thumb, 'https://archive.org/services/img/bedara');
+console.log('ok archive');
+
+const vid = (o = {}) => ({ id: 'abcdefghijk', snippet: { title: 'Raja Huli Kannada Full Movie', channelTitle: 'SGV', channelId: 'UCx' }, contentDetails: { duration: 'PT2H20M' }, status: { privacyStatus: 'public', embeddable: true }, ...o });
+assert.equal(toFilm(vid()).id, 'yt:abcdefghijk');
+assert.equal(toFilm(vid()).mins, 140);
+assert.equal(toFilm(vid({ status: { privacyStatus: 'public', embeddable: false } })), null, 'not embeddable');
+assert.equal(toFilm(vid({ contentDetails: { duration: 'PT2H', regionRestriction: { blocked: ['IN'] } } })), null, 'blocked in India');
+assert.equal(toFilm(vid({ contentDetails: { duration: 'PT2H', regionRestriction: { allowed: ['US'] } } })), null, 'only allowed elsewhere');
+const m = merge([{ id: 'a', title: 'A', added: '2026-01-01', pinned: true }], [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }]);
+assert.deepEqual(m.map(f => [f.id, f.added === '2026-01-01', !!f.pinned]), [['b', false, false], ['a', true, true]], 'keeps first-added date, newest first');
+assert.ok(matches({ title: 'Raja Huli', full: 'Raja Huli | Yash', channel: 'SGV' }, 'yash raja') && !matches({ title: 'A' }, 'b'));
+console.log('ok youtube');
+
+const body = k => `### What are you adding?\n\n${k}\n\n### Link\n\nLINK\n\n### Film or channel name\n\nNamma <script>Cinema`;
+const v = l => validate(parseIssue(body('Film').replace('LINK', l)));
+assert.equal(v('https://www.youtube.com/watch?v=abcdefghijk').yt, 'abcdefghijk');
+assert.equal(v('https://youtu.be/abcdefghijk').yt, 'abcdefghijk');
+assert.equal(v('https://youtu.be/abcdefghijk').name, 'Namma scriptCinema', 'angle brackets stripped');
+assert.equal(v('https://archive.org/details/bedara-kannappa').ia, 'bedara-kannappa');
+assert.ok(v('http://www.youtube.com/watch?v=abcdefghijk').error, 'http rejected');
+assert.ok(v('javascript:alert(1)').error);
+assert.ok(v('https://u:p@youtube.com/watch?v=abcdefghijk').error, 'credentials rejected');
+assert.ok(v('https://evil.com/watch?v=abcdefghijk').error, 'other hosts rejected');
+assert.ok(v('https://archive.org/details/../x').error);
+const c = validate(parseIssue(body('Official YouTube channel').replace('LINK', 'https://www.youtube.com/@SGVKannada')));
+assert.equal(c.channel, '@SGVKannada');
+assert.ok(validate(parseIssue(body('Official YouTube channel').replace('LINK', 'https://www.youtube.com/watch?v=abcdefghijk'))).error);
+console.log('ok submissions');

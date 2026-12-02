@@ -1,0 +1,38 @@
+name: Add a submitted film
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  contents: write
+  issues: write
+concurrency: films # one at a time, so two submissions never race on films.json
+jobs:
+  add:
+    if: contains(github.event.issue.labels.*.name, 'film-submission') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate and check the film
+        id: test
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }} # untrusted: only ever read from the environment
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: node scripts/add-film.mjs && echo "ok=true" >> "$GITHUB_OUTPUT" || echo "ok=false" >> "$GITHUB_OUTPUT"
+      - name: Commit the new film
+        if: steps.test.outputs.ok == 'true'
+        run: |
+          git diff --quiet films.json && exit 0
+          git config user.name "Om"
+          git config user.email "115216+omshivaprakash@users.noreply.github.com"
+          git commit -m "Add submitted film (#${{ github.event.issue.number }})" films.json
+          git pull --rebase && git push
+      - name: Reply on the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body-file reply.md
+          if [ "${{ steps.test.outputs.ok }}" = true ]; then gh issue close "$N" --repo "$GITHUB_REPOSITORY"; fi

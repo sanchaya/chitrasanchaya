@@ -1,0 +1,29 @@
+name: Add a film
+description: Suggest a Kannada film that is free and legal to watch. A bot checks it and adds it to chitra.sanchaya.net.
+title: "Add film: "
+labels: ["film-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only legal uploads, please: a full film on its producer's or rights holder's official YouTube channel, or a public-domain or Creative Commons film on Archive.org. Pirated uploads are not accepted.
+        A bot checks the link within a few minutes and replies here.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you adding?
+      options: [Film, Official YouTube channel]
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: A YouTube video (https://www.youtube.com/watch?v=…), an Archive.org page (https://archive.org/details/…), or an official channel (https://www.youtube.com/@handle).
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Film or channel name
+      placeholder: "ಬಂಗಾರದ ಮನುಷ್ಯ · Bangarada Manushya"
