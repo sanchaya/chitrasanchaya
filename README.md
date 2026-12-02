@@ -1,6 +1,6 @@
 # ಚಿತ್ರ ಸಂಚಯ · Chitra Sanchaya
 
-A static catalogue of Kannada films you can watch free and legally. Live at https://chitra.sanchaya.net (GitHub Pages; no backend). Sister site of [ಟಿವಿ ಸಂಚಯ](https://tv.sanchaya.net) and [ರೇಡಿಯೋ ಸಂಚಯ](https://radio.sanchaya.net).
+A static catalogue of Kannada films you can watch free and legally. Live at https://cinema.sanchaya.net (GitHub Pages; no backend). Sister site of [ಟಿವಿ ಸಂಚಯ](https://tv.sanchaya.net) and [ರೇಡಿಯೋ ಸಂಚಯ](https://radio.sanchaya.net).
 
 **What is listed, and why it is legal**
 - Full films uploaded by their producers or rights holders on their **official YouTube channels**, listed in `channels.json`, played through YouTube's own embed. No other YouTube channel is used.

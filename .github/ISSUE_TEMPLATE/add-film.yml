@@ -1,5 +1,5 @@
 name: Add a film
-description: Suggest a Kannada film that is free and legal to watch. A bot checks it and adds it to chitra.sanchaya.net.
+description: Suggest a Kannada film that is free and legal to watch. A bot checks it and adds it to cinema.sanchaya.net.
 title: "Add film: "
 labels: ["film-submission"]
 body:

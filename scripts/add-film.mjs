@@ -58,5 +58,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   if (e.name) film.title = e.name;
   await writeFile('films.json', JSON.stringify(merge(films, [film, ...films]), null, 1) + '\n');
-  await reply('✅ Added. It shows on chitra.sanchaya.net within a few minutes. Thank you!', true);
+  await reply('✅ Added. It shows on cinema.sanchaya.net within a few minutes. Thank you!', true);
 }
