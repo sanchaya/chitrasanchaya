@@ -53,7 +53,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const m = await fetch(`https://archive.org/metadata/${encodeURIComponent(e.ia)}`).then(r => r.json()).catch(() => ({}));
     if (m.metadata?.mediatype !== 'movies') await reply('❌ Could not find a film at that Archive.org link.', false);
     film = archiveFilm({ ...m.metadata, year: m.metadata.year || m.metadata.date?.slice(0, 4) });
-    if (!film) await reply('❌ We can only list Archive.org films that carry a Creative Commons or public-domain licence, or that were released more than 60 years ago (public domain in India).', false);
+    if (!film) await reply('❌ We can only list Archive.org films released more than 60 years ago, which are in the public domain in India.', false);
     film.pinned = true;
   }
   if (e.name) film.title = e.name;

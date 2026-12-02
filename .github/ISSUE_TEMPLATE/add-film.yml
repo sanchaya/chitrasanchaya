@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Only legal uploads, please: a full film on its producer's or rights holder's official YouTube channel, or a public-domain or Creative Commons film on Archive.org. Pirated uploads are not accepted.
+        Only legal uploads, please: a full film on its producer's or rights holder's official YouTube channel, or a film on Archive.org released more than 60 years ago (public domain in India). Pirated uploads are not accepted.
         A bot checks the link within a few minutes and replies here.
   - type: dropdown
     id: kind

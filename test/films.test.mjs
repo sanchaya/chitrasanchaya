@@ -20,7 +20,7 @@ assert.equal(pdCutoff(now), 1965);
 assert.ok(isFreeArchiveItem({ year: '1965' }, now));
 assert.ok(!isFreeArchiveItem({ year: '1966' }, now));
 assert.ok(!isFreeArchiveItem({}, now), 'no year, no licence');
-assert.ok(isFreeArchiveItem({ year: '2010', licenseurl: 'https://creativecommons.org/licenses/by/4.0/' }, now));
+assert.ok(!isFreeArchiveItem({ year: '2010', licenseurl: 'https://creativecommons.org/publicdomain/mark/1.0/' }, now), 'uploader licence labels are not trusted');
 assert.equal(archiveFilm({ identifier: 'x', title: 'X', year: '2010' }), null);
 assert.equal(archiveFilm({ identifier: 'bedara', title: 'Bedara Kannappa', year: '1954' }).thumb, 'https://archive.org/services/img/bedara');
 console.log('ok archive');

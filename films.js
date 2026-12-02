@@ -24,9 +24,9 @@ export function cleanTitle(t) {
 // so a 1965 film entered the public domain on 1 Jan 2026.
 export const pdCutoff = (now = new Date()) => now.getUTCFullYear() - 61;
 
-// An Archive.org item is listed only when it carries an open licence, or its release year is past the cutoff.
-export function isFreeArchiveItem({ licenseurl, year }, now) {
-  if (/creativecommons\.org|publicdomain/i.test(licenseurl || '')) return true;
+// An Archive.org item is listed only when its release year is past the cutoff. Uploaders' own CC or
+// public-domain labels are ignored: the first run found pirated recent films marked that way.
+export function isFreeArchiveItem({ year }, now) {
   const y = parseInt(year, 10);
   return y > 1900 && y <= pdCutoff(now);
 }

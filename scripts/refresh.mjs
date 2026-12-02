@@ -2,7 +2,7 @@
 // and from public-domain or openly licensed Kannada films on Archive.org. It also drops films that were removed,
 // made private or blocked from embedding. When a source cannot be reached, its films from yesterday are kept.
 import { readFile, writeFile } from 'node:fs/promises';
-import { minutes, isFullMovie, cleanTitle, isFreeArchiveItem } from '../films.js';
+import { minutes, isFullMovie, cleanTitle, isFreeArchiveItem, pdCutoff } from '../films.js';
 
 const KEY = process.env.YT_API_KEY;
 const readJSON = f => readFile(f, 'utf8').then(JSON.parse);
@@ -70,18 +70,18 @@ async function youtubeFilms(channels, old) {
   return [...films, ...known.filter(f => failed.has(f.ch) && !films.some(n => n.id === f.id))];
 }
 
-export const IA_QUERY = 'mediatype:movies AND (language:kan OR language:kannada OR subject:kannada)';
+export const IA_QUERY = `mediatype:movies AND (language:kan OR language:kannada OR subject:kannada) AND year:[1900 TO ${pdCutoff()}]`;
 export function archiveFilm(d) {
   if (!d.identifier || !isFreeArchiveItem(d)) return null;
   const title = String([d.title].flat()[0] || d.identifier);
-  return { id: 'ia:' + d.identifier, title: cleanTitle(title), full: title, channel: 'Archive.org', year: parseInt(d.year, 10) || undefined, licence: d.licenseurl || 'public domain (India, 60+ years)', thumb: `https://archive.org/services/img/${encodeURIComponent(d.identifier)}` };
+  return { id: 'ia:' + d.identifier, title: cleanTitle(title), full: title, channel: 'Archive.org', year: parseInt(d.year, 10) || undefined, licence: 'public domain in India (60+ years old)', thumb: `https://archive.org/services/img/${encodeURIComponent(d.identifier)}` };
 }
 
 async function archiveFilms(old) {
   const known = old.filter(f => f.id.startsWith('ia:'));
   try {
     const q = new URLSearchParams({ q: IA_QUERY, rows: 2000, output: 'json' });
-    ['identifier', 'title', 'year', 'licenseurl'].forEach(f => q.append('fl[]', f));
+    ['identifier', 'title', 'year'].forEach(f => q.append('fl[]', f));
     const r = await fetch(`https://archive.org/advancedsearch.php?${q}`);
     if (!r.ok) throw new Error(r.status);
     const found = (await r.json()).response.docs.map(archiveFilm).filter(Boolean);
