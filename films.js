@@ -18,7 +18,7 @@ const strip = s => s.replace(/\(?\b(19|20)\d\d\)?|\[.*?\]/g, '')
   .replace(/(\b(new|latest|super ?hit|old|full|kannada|hd|action|comedy|romantic|family|devotional|blockbuster|suspense|thriller|horror|dubbed|hit|movies?|films?|cinema)\b[\s-]*){2,}/gi, ' ') // "Kannada Full HD Movie"
   .replace(/[\s–—:,-]+$|^[\s–—:,-]+/g, '').replace(/\s{2,}/g, ' ').trim();
 export function cleanTitle(t) {
-  const parts = t.split(/\s*[|｜•]+\s*|\s-\s/).map(p => [p, strip(p)]);
+  const parts = t.split(/\s*[|｜•]+\s*|\s[-_]\s/).map(p => [p, strip(p)]);
   const generic = c => !c || /\b(movies?|films?|hit)$|^kannada\b/i.test(c);
   return (generic(parts[0][1]) && parts.find(([, c]) => !generic(c)) || parts[0])[1] || t.trim();
 }

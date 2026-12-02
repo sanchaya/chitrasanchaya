@@ -16,6 +16,7 @@ assert.equal(cleanTitle('Kannada Full Movie'), 'Kannada Full Movie', 'never empt
 assert.equal(cleanTitle('ರವಿವರ್ಮ Kannada Full Action Movie || Vishnuvardhan'), 'ರವಿವರ್ಮ');
 assert.equal(cleanTitle('Dr Rajkumar Movies | Rajashekara Kannada Full Movie | Bharathi'), 'Rajashekara');
 assert.equal(cleanTitle('Ee Bandha Anubandha | Kannada Full Movie (1986) *ing Shankarnag'), 'Ee Bandha Anubandha');
+assert.equal(cleanTitle('Kannada New Movie 2022 _ Karthi Loves Amrutha Love Story | Rakesh'), 'Karthi Loves Amrutha Love Story');
 console.log('ok titles');
 
 const now = new Date('2026-06-01');
